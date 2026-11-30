@@ -138,6 +138,11 @@ public class DisbursementQueryBuilder {
 
         String sortColumn = pagination.getSortBy() == null ? "" : pagination.getSortBy().trim().toLowerCase(Locale.ROOT);
         if (!SORTABLE_COLUMNS.contains(sortColumn)) {
+            if (!sortColumn.isEmpty()) {
+                // Line breaks are stripped so a caller-supplied value cannot forge log entries.
+                log.warn("Unsupported sortBy '{}' in disbursement search, sorting by {} instead",
+                        sortColumn.replaceAll("[\\r\\n]", "_"), DEFAULT_SORT_COLUMN);
+            }
             sortColumn = DEFAULT_SORT_COLUMN;
         }
         paginationWrapper=paginationWrapper.replace("{sortBy}", sortColumn);

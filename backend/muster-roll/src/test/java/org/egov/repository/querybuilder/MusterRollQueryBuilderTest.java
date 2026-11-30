@@ -10,7 +10,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,6 +21,11 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class MusterRollQueryBuilderTest {
+
+    private static final List<String> SORTABLE_COLUMNS = Arrays.asList(
+            "id", "tenant_id", "musterroll_number", "attendance_register_id", "status", "musterroll_status",
+            "start_date", "end_date", "billing_period_id", "reference_id", "service_code",
+            "createdtime", "lastmodifiedtime");
 
     @InjectMocks
     private MusterRollQueryBuilder queryBuilder;
@@ -59,5 +66,15 @@ class MusterRollQueryBuilderTest {
     @Test
     void sortByDefaultsToCreatedTimeWhenAbsent() {
         assertTrue(buildQuery(null).contains("ORDER BY createdtime DESC"));
+    }
+
+    @Test
+    void everySortableColumnIsSelectedByTheSearchQuery() {
+        for (String column : SORTABLE_COLUMNS) {
+            String query = buildQuery(column);
+
+            assertTrue(query.contains("ORDER BY " + column + " DESC"), column + " is not accepted as sortBy");
+            assertTrue(query.contains("muster." + column + ","), column + " is not a column of the search result");
+        }
     }
 }

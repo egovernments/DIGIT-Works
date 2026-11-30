@@ -1,5 +1,6 @@
 package org.egov.repository.querybuilder;
 
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.egov.util.MusterRollServiceUtil;
 import org.egov.web.models.MusterRollSearchCriteria;
@@ -18,6 +19,7 @@ import java.util.Set;
 import static org.egov.common.utils.MultiStateInstanceUtil.SCHEMA_REPLACE_STRING;
 
 @Component
+@Slf4j
 public class MusterRollQueryBuilder {
 
     private final MusterRollServiceUtil musterRollServiceUtil;
@@ -194,6 +196,11 @@ public class MusterRollQueryBuilder {
 
         String sortColumn = sortBy == null ? "" : sortBy.trim().toLowerCase(Locale.ROOT);
         if (!SORTABLE_COLUMNS.contains(sortColumn)) {
+            if (!sortColumn.isEmpty()) {
+                // Line breaks are stripped so a caller-supplied value cannot forge log entries.
+                log.warn("Unsupported sortBy '{}' in muster roll search, sorting by {} instead",
+                        sortColumn.replaceAll("[\\r\\n]", "_"), DEFAULT_SORT_COLUMN);
+            }
             sortColumn = DEFAULT_SORT_COLUMN;
         }
         paginationWrapper=paginationWrapper.replace("{sortBy}", sortColumn);
