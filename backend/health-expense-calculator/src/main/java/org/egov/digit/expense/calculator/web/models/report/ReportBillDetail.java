@@ -44,6 +44,9 @@ public class ReportBillDetail {
     @Schema(description = "mobileNumber")
     private String mobileNumber;
 
+    @Schema(description = "bankAccount — payee account number from the bill")
+    private String bankAccount;
+
     @JsonIgnore
     @Builder.Default
     private Map<String, BigDecimal> perDayBreakup = new LinkedHashMap<>();

@@ -80,7 +80,7 @@ public class BillExcelGenerate {
         List<String> columnList = new ArrayList<>(Arrays.asList(
                 "PDF_STATIC_LABEL_BILL_TABLE_SERIAL_NUMBER", "PDF_STATIC_LABEL_BILL_TABLE_INDIVIDUAL_NAME",
                 "PDF_STATIC_LABEL_BILL_TABLE_ROLE", "PDF_STATIC_LABEL_BILL_TABLE_BOUNDARY_NAME",
-                "PDF_STATIC_LABEL_BILL_TABLE_ID_NUMBER", "PDF_STATIC_LABEL_BILL_TABLE_MOBILE_NUMBER"
+                "PDF_STATIC_LABEL_BILL_TABLE_ID_NUMBER", "PDF_STATIC_LABEL_BILL_TABLE_PAYMENT_PHONE_NUMBER"
         ));
         fieldConfigs.forEach(cfg -> columnList.add(
                 cfg.getColumnLabelKey() != null ? cfg.getColumnLabelKey() : cfg.getReportDetailKey()));
@@ -179,7 +179,7 @@ public class BillExcelGenerate {
 
             List<Object> data = new ArrayList<>(Arrays.asList(
                     detail.getSlNo(), detail.getIndividualName(), detail.getRole(), detail.getLocality(),
-                    detail.getIdNumber(), detail.getMobileNumber()
+                    detail.getIdNumber(), detail.getBankAccount()
             ));
             // Per-day amounts for each dynamic field
             for (String key : dynamicKeys) {

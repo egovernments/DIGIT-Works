@@ -682,6 +682,11 @@ public class HealthBillReportGenerator {
                 .totalAmount(BigDecimal.ZERO)
                 .build();
 
+        // Account number comes from the bill's payee (not the Individual service)
+        if (billDetail.getPayee() != null) {
+            reportBillDetail.setBankAccount(billDetail.getPayee().getBankAccount());
+        }
+
         if (individual != null) {
             reportBillDetail.setIndividualName(individual.getName().getGivenName());
             reportBillDetail.setMobileNumber(individual.getMobileNumber());

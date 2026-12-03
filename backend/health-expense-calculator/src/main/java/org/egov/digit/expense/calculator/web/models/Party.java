@@ -53,6 +53,14 @@ public class Party {
 	@Size(min = 2, max = 64)
 	private String status;
 
+	/**
+	 * Read from the expense service's bill search response for reporting only.
+	 * WRITE_ONLY keeps it out of bills this service sends back to the expense service,
+	 * so a stale value can never overwrite a payment editor's update.
+	 */
+	@JsonProperty(value = "bankAccount", access = JsonProperty.Access.WRITE_ONLY)
+	private String bankAccount;
+
 	@JsonProperty("additionalDetails")
 	private Object additionalDetails;
 
