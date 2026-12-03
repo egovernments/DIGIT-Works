@@ -46,6 +46,7 @@ on:
           - ifms-cronjob-pa
           - ifms-adapter
           - mukta-ifix-adapter
+          - works-services-common
 
 env:
   DOCKER_USERNAME: ${{ vars.DOCKER_USERNAME }}
