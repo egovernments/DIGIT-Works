@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.egov.common.contract.models.Workflow;
 import org.egov.common.contract.request.RequestInfo;
 import org.egov.common.contract.workflow.State;
+import org.egov.digit.expense.config.BankAccountLengthConfig;
 import org.egov.digit.expense.config.Configuration;
 import org.egov.digit.expense.config.Constants;
 import org.egov.digit.expense.kafka.ExpenseProducer;
@@ -43,6 +44,7 @@ public class BankPaymentService implements PaymentProviderService {
     private final BillDetailService billDetailService;
     private final ObjectMapper objectMapper;
     private final PaymentWorkflowService paymentWorkflowService;
+    private final BankAccountLengthConfig bankAccountLengthConfig;
 
     @Autowired
     public BankPaymentService(Configuration config,
@@ -51,7 +53,8 @@ public class BankPaymentService implements PaymentProviderService {
                                ExpenseProducer expenseProducer,
                                BillDetailService billDetailService,
                                ObjectMapper objectMapper,
-                               PaymentWorkflowService paymentWorkflowService) {
+                               PaymentWorkflowService paymentWorkflowService,
+                               BankAccountLengthConfig bankAccountLengthConfig) {
         this.config = config;
         this.billRepository = billRepository;
         this.workflowUtil = workflowUtil;
@@ -59,6 +62,7 @@ public class BankPaymentService implements PaymentProviderService {
         this.billDetailService = billDetailService;
         this.objectMapper = objectMapper;
         this.paymentWorkflowService = paymentWorkflowService;
+        this.bankAccountLengthConfig = bankAccountLengthConfig;
     }
 
     @Override
@@ -171,7 +175,7 @@ public class BankPaymentService implements PaymentProviderService {
             billDetail.setAdditionalDetails(cleaned.isEmpty() ? null : cleaned);
 
             // Step 2: validate payment fields for the detail's provider
-            String failureReason = validatePaymentFields(payee);
+            String failureReason = validatePaymentFields(payee, bill.getTenantId());
 
             // Step 3: finalize based on validation
             if (failureReason == null) {
@@ -342,21 +346,22 @@ public class BankPaymentService implements PaymentProviderService {
         }
     }
 
-    private String validatePaymentFields(Party payee) {
+    private String validatePaymentFields(Party payee, String tenantId) {
         String provider = payee.getPaymentProvider();
         if (Constants.PAYMENT_PROVIDER_BANK.equalsIgnoreCase(provider))
-            return validateBankPaymentFields(payee);
+            return validateBankPaymentFields(payee, tenantId);
         if (Constants.PAYMENT_PROVIDER_MTN.equalsIgnoreCase(provider))
             return validateMtnPaymentFields(payee);
         return null;
     }
 
-    private String validateBankPaymentFields(Party payee) {
+    private String validateBankPaymentFields(Party payee, String tenantId) {
         if (!StringUtils.hasText(payee.getPayeeName()))
             return Constants.MISSING_PAYEE_NAME_ERR_CODE;
         if (!StringUtils.hasText(payee.getBankAccount()))
             return Constants.MISSING_BANK_ACCOUNT_ERR_CODE;
-        if (!payee.getBankAccount().matches("\\d{10}"))
+        int requiredLength = bankAccountLengthConfig.getLength(tenantId);
+        if (!payee.getBankAccount().matches("\\d{" + requiredLength + "}"))
             return Constants.INVALID_BANK_ACCOUNT_ERR_CODE;
         if (!StringUtils.hasText(payee.getBankCode()))
             return Constants.INVALID_BANK_CODE_ERR_CODE;

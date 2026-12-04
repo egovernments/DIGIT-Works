@@ -2,6 +2,7 @@ package org.egov.digit.expense.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.egov.digit.expense.config.BankAccountLengthConfig;
 import org.egov.digit.expense.config.Configuration;
 import org.egov.digit.expense.config.Constants;
 import org.egov.digit.expense.kafka.ExpenseProducer;
@@ -53,7 +54,7 @@ class BankPaymentServiceValidateFieldsTest {
     @BeforeEach
     void setUp() {
         service = new BankPaymentService(config, billRepository, workflowUtil, expenseProducer,
-                billDetailService, objectMapper, paymentWorkflowService);
+                billDetailService, objectMapper, paymentWorkflowService, new BankAccountLengthConfig(10, ""));
         when(billRepository.search(any(), any(Boolean.class))).thenReturn(List.of(buildBankBill(Status.PENDING_VERIFICATION)));
         when(config.getBillDetailBusinessService()).thenReturn("PAYMENTS.BILLDETAILS");
         when(config.getBillUpdateTopic()).thenReturn("expense-bill-update");
@@ -112,6 +113,57 @@ class BankPaymentServiceValidateFieldsTest {
 
         String reason = runVerifyAndGetReason(bill);
         assertEquals(Constants.INVALID_BANK_ACCOUNT_ERR_CODE, reason);
+    }
+
+    // ── bankAccount length per tenant ──────────────────────────────────────────
+
+    @Test
+    void verify_nineDigitAccount_failsWithDefaultLength() {
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.setTenantId("gabon");
+        bill.getBillDetails().get(0).getPayee().setBankAccount("882266232");
+        stubWorkflowToInProgress(bill);
+
+        assertEquals(Constants.INVALID_BANK_ACCOUNT_ERR_CODE, runVerifyAndGetReason(bill));
+    }
+
+    @Test
+    void verify_nineDigitAccount_passesWithTenantOverride() {
+        useLengthOverrides("gabon:9");
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.setTenantId("gabon");
+        bill.getBillDetails().get(0).getPayee().setBankAccount("882266232");
+        stubWorkflowToVerified(bill);
+
+        assertNull(runVerifyAndGetReason(bill));
+    }
+
+    @Test
+    void verify_tenAccountDigits_failsWhenTenantOverrideIsNine() {
+        useLengthOverrides("gabon:9");
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.setTenantId("gabon");
+        bill.getBillDetails().get(0).getPayee().setBankAccount("1234567890");
+        stubWorkflowToInProgress(bill);
+
+        assertEquals(Constants.INVALID_BANK_ACCOUNT_ERR_CODE, runVerifyAndGetReason(bill));
+    }
+
+    @Test
+    void verify_otherTenant_keepsDefaultLengthWhenOverrideSet() {
+        useLengthOverrides("gabon:9");
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.setTenantId("ba");
+        bill.getBillDetails().get(0).getPayee().setBankAccount("882266232");
+        stubWorkflowToInProgress(bill);
+
+        assertEquals(Constants.INVALID_BANK_ACCOUNT_ERR_CODE, runVerifyAndGetReason(bill));
+    }
+
+    private void useLengthOverrides(String overrides) {
+        service = new BankPaymentService(config, billRepository, workflowUtil, expenseProducer,
+                billDetailService, objectMapper, paymentWorkflowService,
+                new BankAccountLengthConfig(10, overrides));
     }
 
     // ── bankCode ───────────────────────────────────────────────────────────────
