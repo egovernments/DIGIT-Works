@@ -6,6 +6,8 @@
     <name>expense-calculator</name>
     <version>2.0.1</version>
     <properties>
+    <tomcat.version>10.1.62</tomcat.version>
+    <netty.version>4.1.141.Final</netty.version>
     <java.version>17</java.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
@@ -49,7 +51,7 @@
         <dependency>
            <groupId>org.postgresql</groupId>
            <artifactId>postgresql</artifactId>
-           <version>42.7.1</version>
+           <version>42.7.15</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -59,7 +61,7 @@
  		<dependency>
             <groupId>org.egov.common</groupId>
             <artifactId>health-services-models</artifactId>
-            <version>1.0.24-SNAPSHOT</version>
+            <version>1.0.38-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
@@ -111,7 +113,7 @@
         <dependency>
             <groupId>org.egov.works</groupId>
             <artifactId>works-services-common</artifactId>
-            <version>1.1.0-SNAPSHOT</version>
+            <version>1.1.1-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
