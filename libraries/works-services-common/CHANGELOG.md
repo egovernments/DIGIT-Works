@@ -1,7 +1,7 @@
 
 All notable changes to this module will be documented in this file.
 
-## 1.1.1 - 2026-12-03
+## 1.2.0 - 2026-12-07
 
 - Set `tomcat.version` to 10.1.62 (Spring Boot 3.2.2 ships 10.1.18, which has critical Trivy CVEs); same version the services use. No code change.
 - Upgraded `tracer` to 2.9.3-SNAPSHOT (latest), same as the services.
