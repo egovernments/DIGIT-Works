@@ -8,7 +8,6 @@
 # Docs: https://github.com/egovernments/DIGIT-DevOps/blob/master/docs/workflows/setup.md
 name: Build — Setup
 run-name: Build — Setup · ${{ inputs.mode }}
-
 on:
   workflow_dispatch:
     inputs:
@@ -36,14 +35,212 @@ on:
         default: master
         options:
           - master
+          - develop
+          - 2307-1
+          - 2496-1
+          - "2498"
+          - "2579"
+          - "295"
+          - Adding_postman_collection_mb
+          - Audit-fixes-Prachi
+          - BASE_MUKTA_REACT_19
+          - BASE_MUKTA_v1.1.1
+          - BASE_WORKS_v1.1.1
+          - Billing-Updates
+          - Build.yaml-for-DX
+          - CBO-MIGRATION
+          - CONTRACT-TEST
+          - DEBOUNCING-APPLICATION
+          - DETAILED-ESTIMATE-1
+          - DETAILED-ESTIMATE-6
+          - DETAILED-ESTIMATE-FIX-5
+          - DETAILED-ESTIMATE-FIXES-1
+          - EGOV-BFF
+          - Estimate-Service-Readme
+          - HCMPRE-1437-master
+          - HCMPRE-1437-master-cdc5957
+          - HCMPRE-1589-Payment-Calculator
+          - HCMPRE-1760-stafftype-string
+          - HCMPRE-1765-HCM-Bill-report-consumer
+          - HCMPRE-2656-HCM-Services
+          - HCMPRE-2656-HCM-Services-multiarch
+          - HCMPRE-2738-musterroll
+          - HCMPRE-2738-musterroll-multiarch
+          - HDDF-2572-2
+          - HDDF-2572-2-burundi-impl
+          - HDDF-2572-2-impl
+          - HDDF-2572-2-togo-impl
+          - HDDF-5051-file-store-integration
+          - IFIX-MIGRATION
+          - Inbox-Mobile-Table
+          - MB-FIX-1
+          - MB-FIX-2
+          - MB-Registry
+          - MB-VALIDATION-1
+          - MDMS-WORKS
+          - MUKTA-PROD-IFMS
+          - MUKTA-RELEASE-BRANCH-DEC
+          - MUKTA-UAT-5405
+          - MUKTA-services
+          - Mb-Validation
+          - Mb-Validation-Feature
+          - PB-Document
+          - PFM-1191
+          - PFM-1192-loi-inbox
+          - PFM-1203
+          - PFM-1693
+          - PFM-1712
+          - PFM-1716
+          - PFM-2037-Create-Org
+          - PFM-2123
+          - PFM-2172
+          - PFM-2174
+          - PFM-2282-Inbox-Search-Component
+          - PFM-2282-Inbox-Search-Component2
+          - PFM-2287-IGC-Links-And-Filters
+          - PFM-2287-POC-Contexts
+          - PFM-2374
+          - PFM-2393
+          - PFM-2469
+          - PFM-2480-modify-wage-seeker
+          - PFM-2483-3
+          - PFM-2496
+          - PFM-2498
+          - PFM-2544-Muster-Issues
+          - PFM-2568-View-Organization
+          - PFM-2656
+          - PFM-2678_CR_wage_bill
+          - PFM-2679
+          - PFM-2699
+          - PFM-2750-PI-validation-and-error-msg
+          - PFM-2920
+          - PFM-2978
+          - PFM-2987-Demo-Bugs
+          - PFM-3008
+          - PFM-3035-FIX-1
+          - PFM-3045-muster-pdf-issue
+          - PFM-3278
+          - PFM-3337-MR-CBO-SMS
+          - PFM-3361
+          - PFM-3391-expense-workfow-assignee-issue
+          - PFM-3487-ifms-adapter-docker-change
+          - PFM-3712-Kafka-topic-consumer
+          - PFM-3712-payment-create-from-develop
+          - PFM-3722-ifms-adapter-pi-search-api
+          - PFM-3755
+          - PFM-3803-ifms-adapter-indexer-config
+          - PFM-3896-2
+          - PFM-4167-RATE-ANALYSIS-PDF
+          - PFM-4189-MB-Validation
+          - PFM-4245-ifms-request-logs
+          - PFM-443
+          - PFM-4436-bankaccount-migration
+          - PFM-4438
+          - PFM-4438-1
+          - PFM-4439-UserMigrationToIndividual
+          - PFM-4453-SSU-details-validator
+          - PFM-4453-Ssu-date-validation
+          - PFM-4454-Attendance-query-update
+          - PFM-4468_Organisation_Encryption_Migration
+          - PFM-4665-remove-tenant-id-splitting-and-cleanup
+          - PFM-4665]-removed-splitting-of-tenant-ids-form-all-services
+          - PFM-4666-effective-to-and-from-dates-in-mdms
+          - PFM-4801-Revision-Estimate-Service
+          - PFM-4801-revised-estimate
+          - PFM-4801-revision-estimates
+          - PFM-4807-revision-estimate-validation
+          - PFM-4943-CHANGES-BKP
+          - PFM-5005
+          - PFM-5063-SorBulkUpload
+          - PFM-5095
+          - PFM-5099-1
+          - PFM-5099-3
+          - PFM-5099-5
+          - PFM-5125
+          - PFM-5342-muster-roll-migration
+          - PFM-5343-labour-sor-migration
+          - PFM-5453-estimate-measurement-validation
+          - PFM-5453-estimate-measurement-validation2
+          - PFM-5585-UPDATE
+          - PFM-5615-5585-FIX
+          - PFM-5883-estimate-upgrade
+          - PFM-5884-CONTRACT-MIGRATION-TO-LTS-2.9
+          - PFM-5886-ATTENDANCE-MIGRATION-TO-LTS-2.9
+          - PFM-5887-Organisation-upgrade
+          - PFM-5888-bank-account-upgrade
+          - PFM-5889-Muster-roll-upgrade
+          - PFM-5890-EXPENSE-CALCULATOR-MIGRATION-TO-LTS2.9
+          - PFM-5891-EXPENSE-UPGRADE-TO-LTS-2.9
+          - PFM-5894-wms-upgrade
+          - PFM-5930-Contract-query-fix
+          - PFM-6023-WORKS-MODULE-LIBRARIES
+          - PFM-976
+          - PFM-NM-2530
+          - PFM-NM-2531
+          - Payment-tracker
+          - SERVER-FIX
+          - Some-changes
+          - Supervision-bill-change
+          - TEST
+          - Test_Dropdown_Issue
+          - UCEM-109-Utilization-statement
+          - UCEM-16
+          - UCEM-184_MRIssue
+          - UCEM-501-Attendance-pagination-for-cbo-migration
+          - UCEM-502-Attendence-pagination
+          - UCEM-851-Data-correction-and-migration
+          - UCEM-851-Payment-tracker-migration
+          - UserMigrationToIndividual
+          - VIEW-ANALYSIS-POPUP
+          - WORKS_MUKTA-1.1.1
+          - Web-Refresh
+          - active-flag-org-service
+          - anjoon-egov-patch-1
+          - ansh-egov-patch-2
+          - archived
+          - attendance-attendee-fix
+          - attendance-model
+          - attendance-staff-deenrollment-fix
+          - attendanceDocumentsValidation_moz_changes
+          - b-fix
+          - b-fix-2
+          - backup-bff
+          - base
+          - bauchi
+          - bff-v2-ts
+          - bill
+          - bug-fixes-mukta-develop
+          - build-config
+          - changes-from-develop
+          - code-refactor
+          - config-map-workflow-popup
+          - contract-duplicate-fix
+          - core
+          - core-pure
+          - core-webpack
+          - count_attendence_register
+          - create-endpoint
+          - css-update
+          - d3
+          - debounce-master
+          - detailed-estimate-view
+          - dev-pr-bkp
+          - develop-backup-06-may-2024
+          - develop-backup-27012025
+          - develop-backup-muktav1.0
+          - develop-backup-muktav1.1
+          - develop-backup-muktav1.2
+          - develop-backup-works-v1.0
+          - develop-bkp-works-v02
+          - develop-hcm
+          - develop-master-sync
       auth_mode:
         description: "Code Build /actions sign-in method (full mode; defaults to your last pick)"
         type: choice
         options:
-          - PAT     # paste a fine-grained token (default)
-          - OAuth   # Sign in with GitHub (via the shared broker Worker)
+          - PAT # paste a fine-grained token (default)
+          - OAuth # Sign in with GitHub (via the shared broker Worker)
         default: PAT
-
 jobs:
   setup:
     uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-setup.yaml@reusable-build-v1

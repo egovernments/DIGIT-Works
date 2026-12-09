@@ -1,0 +1,435 @@
+# Code Build — provisioned by DIGIT-DevOps reusable-setup; do not edit the
+# branch / service option lists by hand — "Build — Setup" (sync mode) keeps them
+# current (service list from build-config.yml, branch list from live branches).
+# This workflow lives only on the default branch; pick the branch to build with
+# "Build from Branch" (leave GitHub's "Use workflow from" on the default branch).
+# Delegates the build (+ Trivy) to the central engine in DIGIT-DevOps.
+name: Build — Code
+run-name: Build — Code · ${{ (inputs.all_services && 'all services') || inputs.service }} (${{ inputs.build_branch }})
+on:
+  workflow_dispatch:
+    inputs:
+      build_branch:
+        description: "Build from Branch — pick the branch whose code is built"
+        required: true
+        type: choice
+        default: master
+        options:
+          - master
+          - develop
+          - 2307-1
+          - 2496-1
+          - "2498"
+          - "2579"
+          - "295"
+          - Adding_postman_collection_mb
+          - Audit-fixes-Prachi
+          - BASE_MUKTA_REACT_19
+          - BASE_MUKTA_v1.1.1
+          - BASE_WORKS_v1.1.1
+          - Billing-Updates
+          - Build.yaml-for-DX
+          - CBO-MIGRATION
+          - CONTRACT-TEST
+          - DEBOUNCING-APPLICATION
+          - DETAILED-ESTIMATE-1
+          - DETAILED-ESTIMATE-6
+          - DETAILED-ESTIMATE-FIX-5
+          - DETAILED-ESTIMATE-FIXES-1
+          - EGOV-BFF
+          - Estimate-Service-Readme
+          - HCMPRE-1437-master
+          - HCMPRE-1437-master-cdc5957
+          - HCMPRE-1589-Payment-Calculator
+          - HCMPRE-1760-stafftype-string
+          - HCMPRE-1765-HCM-Bill-report-consumer
+          - HCMPRE-2656-HCM-Services
+          - HCMPRE-2656-HCM-Services-multiarch
+          - HCMPRE-2738-musterroll
+          - HCMPRE-2738-musterroll-multiarch
+          - HDDF-2572-2
+          - HDDF-2572-2-burundi-impl
+          - HDDF-2572-2-impl
+          - HDDF-2572-2-togo-impl
+          - HDDF-5051-file-store-integration
+          - IFIX-MIGRATION
+          - Inbox-Mobile-Table
+          - MB-FIX-1
+          - MB-FIX-2
+          - MB-Registry
+          - MB-VALIDATION-1
+          - MDMS-WORKS
+          - MUKTA-PROD-IFMS
+          - MUKTA-RELEASE-BRANCH-DEC
+          - MUKTA-UAT-5405
+          - MUKTA-services
+          - Mb-Validation
+          - Mb-Validation-Feature
+          - PB-Document
+          - PFM-1191
+          - PFM-1192-loi-inbox
+          - PFM-1203
+          - PFM-1693
+          - PFM-1712
+          - PFM-1716
+          - PFM-2037-Create-Org
+          - PFM-2123
+          - PFM-2172
+          - PFM-2174
+          - PFM-2282-Inbox-Search-Component
+          - PFM-2282-Inbox-Search-Component2
+          - PFM-2287-IGC-Links-And-Filters
+          - PFM-2287-POC-Contexts
+          - PFM-2374
+          - PFM-2393
+          - PFM-2469
+          - PFM-2480-modify-wage-seeker
+          - PFM-2483-3
+          - PFM-2496
+          - PFM-2498
+          - PFM-2544-Muster-Issues
+          - PFM-2568-View-Organization
+          - PFM-2656
+          - PFM-2678_CR_wage_bill
+          - PFM-2679
+          - PFM-2699
+          - PFM-2750-PI-validation-and-error-msg
+          - PFM-2920
+          - PFM-2978
+          - PFM-2987-Demo-Bugs
+          - PFM-3008
+          - PFM-3035-FIX-1
+          - PFM-3045-muster-pdf-issue
+          - PFM-3278
+          - PFM-3337-MR-CBO-SMS
+          - PFM-3361
+          - PFM-3391-expense-workfow-assignee-issue
+          - PFM-3487-ifms-adapter-docker-change
+          - PFM-3712-Kafka-topic-consumer
+          - PFM-3712-payment-create-from-develop
+          - PFM-3722-ifms-adapter-pi-search-api
+          - PFM-3755
+          - PFM-3803-ifms-adapter-indexer-config
+          - PFM-3896-2
+          - PFM-4167-RATE-ANALYSIS-PDF
+          - PFM-4189-MB-Validation
+          - PFM-4245-ifms-request-logs
+          - PFM-443
+          - PFM-4436-bankaccount-migration
+          - PFM-4438
+          - PFM-4438-1
+          - PFM-4439-UserMigrationToIndividual
+          - PFM-4453-SSU-details-validator
+          - PFM-4453-Ssu-date-validation
+          - PFM-4454-Attendance-query-update
+          - PFM-4468_Organisation_Encryption_Migration
+          - PFM-4665-remove-tenant-id-splitting-and-cleanup
+          - PFM-4665]-removed-splitting-of-tenant-ids-form-all-services
+          - PFM-4666-effective-to-and-from-dates-in-mdms
+          - PFM-4801-Revision-Estimate-Service
+          - PFM-4801-revised-estimate
+          - PFM-4801-revision-estimates
+          - PFM-4807-revision-estimate-validation
+          - PFM-4943-CHANGES-BKP
+          - PFM-5005
+          - PFM-5063-SorBulkUpload
+          - PFM-5095
+          - PFM-5099-1
+          - PFM-5099-3
+          - PFM-5099-5
+          - PFM-5125
+          - PFM-5342-muster-roll-migration
+          - PFM-5343-labour-sor-migration
+          - PFM-5453-estimate-measurement-validation
+          - PFM-5453-estimate-measurement-validation2
+          - PFM-5585-UPDATE
+          - PFM-5615-5585-FIX
+          - PFM-5883-estimate-upgrade
+          - PFM-5884-CONTRACT-MIGRATION-TO-LTS-2.9
+          - PFM-5886-ATTENDANCE-MIGRATION-TO-LTS-2.9
+          - PFM-5887-Organisation-upgrade
+          - PFM-5888-bank-account-upgrade
+          - PFM-5889-Muster-roll-upgrade
+          - PFM-5890-EXPENSE-CALCULATOR-MIGRATION-TO-LTS2.9
+          - PFM-5891-EXPENSE-UPGRADE-TO-LTS-2.9
+          - PFM-5894-wms-upgrade
+          - PFM-5930-Contract-query-fix
+          - PFM-6023-WORKS-MODULE-LIBRARIES
+          - PFM-976
+          - PFM-NM-2530
+          - PFM-NM-2531
+          - Payment-tracker
+          - SERVER-FIX
+          - Some-changes
+          - Supervision-bill-change
+          - TEST
+          - Test_Dropdown_Issue
+          - UCEM-109-Utilization-statement
+          - UCEM-16
+          - UCEM-184_MRIssue
+          - UCEM-501-Attendance-pagination-for-cbo-migration
+          - UCEM-502-Attendence-pagination
+          - UCEM-851-Data-correction-and-migration
+          - UCEM-851-Payment-tracker-migration
+          - UserMigrationToIndividual
+          - VIEW-ANALYSIS-POPUP
+          - WORKS_MUKTA-1.1.1
+          - Web-Refresh
+          - active-flag-org-service
+          - anjoon-egov-patch-1
+          - ansh-egov-patch-2
+          - archived
+          - attendance-attendee-fix
+          - attendance-model
+          - attendance-staff-deenrollment-fix
+          - attendanceDocumentsValidation_moz_changes
+          - b-fix
+          - b-fix-2
+          - backup-bff
+          - base
+          - bauchi
+          - bff-v2-ts
+          - bill
+          - bug-fixes-mukta-develop
+          - build-config
+          - changes-from-develop
+          - code-refactor
+          - config-map-workflow-popup
+          - contract-duplicate-fix
+          - core
+          - core-pure
+          - core-webpack
+          - count_attendence_register
+          - create-endpoint
+          - css-update
+          - d3
+          - debounce-master
+          - detailed-estimate-view
+          - dev-pr-bkp
+          - develop-backup-06-may-2024
+          - develop-backup-27012025
+          - develop-backup-muktav1.0
+          - develop-backup-muktav1.1
+          - develop-backup-muktav1.2
+          - develop-backup-works-v1.0
+          - develop-bkp-works-v02
+          - develop-hcm
+          - develop-master-sync
+      all_services:
+        description: "Build ALL services from build-config.yml (ignores the Service pick)"
+        required: false
+        type: boolean
+        default: false
+      service:
+        description: "Service image to build (from build-config.yml) — ignored when All services is on"
+        required: false
+        type: choice
+        options:
+          - attendance
+          - bankaccounts
+          - contracts
+          - core-ui
+          - egov-bff-service
+          - egov-pdf
+          - estimates
+          - expense
+          - expense-calculator
+          - expense-cronjob
+          - expenses-billing
+          - health-attendance
+          - health-expense
+          - health-expense-calculator
+          - health-muster-roll
+          - ifms-adapter
+          - ifms-cronjob-fd
+          - ifms-cronjob-ftfps
+          - ifms-cronjob-ftps
+          - ifms-cronjob-pa
+          - ifms-cronjob-pag
+          - ifms-cronjob-pd
+          - ifms-cronjob-pis
+          - ifms-cronjob-va
+          - measurement-registry
+          - measurement-service
+          - mukta-ifix-adapter
+          - mukta-services
+          - muster-roll
+          - organisation
+          - rate-analysis
+          - statements
+          - works-management-service
+          - works-pdf
+          - works-services-common
+          - works-shg-app
+          - works-ui
+  # Auto-build on merge: only the services whose paths changed (see the resolve job).
+  push:
+    branches: [develop, master]
+jobs:
+  # Resolve the build matrix: every service when all_services is on, else the one
+  # picked. Read from the branch being built so new services need no re-sync.
+  resolve:
+    # Repo switch DELIVERY_MODE=automatic enables auto build+deliver on a push; manual (default)
+    # means a merge does nothing (you still dispatch builds by hand). Dispatch always runs.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.DELIVERY_MODE == 'automatic' }}
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    outputs:
+      services: ${{ steps.list.outputs.services }}
+      image_tag: ${{ steps.list.outputs.image_tag }}
+    steps:
+      - name: Checkout build branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.build_branch || github.ref_name }}
+      - name: Install yq
+        run: |
+          VERSION="v4.54.1"
+          sudo curl -fsSL "https://github.com/mikefarah/yq/releases/download/${VERSION}/yq_linux_amd64" -o /usr/local/bin/yq
+          sudo chmod +x /usr/local/bin/yq
+      - name: Build the service matrix
+        id: list
+        env:
+          ALL: ${{ inputs.all_services }}
+          SERVICE: ${{ inputs.service }}
+          CONFIG: build/build-config.yml
+          BRANCH: ${{ inputs.build_branch || github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "push" ]; then
+            test -f "$CONFIG" || { echo "::error::$CONFIG not found on $BRANCH"; exit 1; }
+            # Changed files in this push; on a first push (no before) fall back to HEAD~1.
+            if printf '%s' "$BEFORE" | grep -qE '^0+$' || [ -z "$BEFORE" ]; then
+              CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || true)
+            else
+              CHANGED=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename' 2>/dev/null || true)
+            fi
+            SVC=""
+            while read -r IMG WD; do
+              { [ -n "$IMG" ] && [ -n "$WD" ]; } || continue
+              case "$IMG" in *-db) continue;; esac
+              if printf '%s\n' "$CHANGED" | grep -q "^$WD/"; then SVC="$SVC$IMG"$'\n'; fi
+            done < <(yq eval '.config[].build[] | .["image-name"] + " " + .["work-dir"]' "$CONFIG" 2>/dev/null)
+            SVC=$(printf '%s' "$SVC" | grep -v '^$' | grep -vxF placeholder | sort -u)
+            if [ -z "$SVC" ]; then
+              echo "No service paths changed on $BRANCH; nothing to build or deliver."
+              echo "services=[]" >> "$GITHUB_OUTPUT"
+              echo "image_tag=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif [ "$ALL" = "true" ]; then
+            test -f "$CONFIG" || { echo "::error::$CONFIG not found on $BRANCH"; exit 1; }
+            SVC=$(yq eval '.config[].build[]."image-name"' "$CONFIG" | grep -vE -- '-db$' | grep -vxF placeholder | sort -u)
+            [ -n "$SVC" ] || { echo "::error::no services found in $CONFIG"; exit 1; }
+          else
+            SVC="$SERVICE"
+            { [ -n "$SVC" ] && [ "$SVC" != "placeholder" ]; } || { echo "::error::pick a service, or turn on All services"; exit 1; }
+          fi
+          JSON=$(printf '%s\n' "$SVC" | grep -v '^$' | jq -R . | jq -cs .)
+          echo "services=$JSON" >> "$GITHUB_OUTPUT"
+          # The tag the build uses: <branch>-<short-sha> (same for every service this commit).
+          echo "image_tag=${BRANCH##*/}-$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Will build: $JSON"
+  # One engine call per service, run in parallel (fail-fast:false so a blocked or
+  # failed service doesn't cancel the rest). For all-services each leg publishes
+  # only its own dashboard subtree (publish_home:false) — the shared landing index
+  # is rebuilt once by the `publish` job below, so parallel legs never race on it.
+  # A single-service build keeps publish_home:true (it owns the index itself).
+  build:
+    needs: resolve
+    permissions:
+      contents: write
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.resolve.outputs.services) }}
+    uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-build.yaml@reusable-build-v1
+    with:
+      service: ${{ matrix.service }}
+      build_branch: ${{ inputs.build_branch }}
+      # Repo var BUILD_RUNNER overrides the runner (e.g. a self-hosted label); default GitHub-hosted.
+      runs_on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+      enable_trivy: true
+      scan_branches: ${{ vars.TRIVY_SCAN_BRANCHES }}
+      publish_home: ${{ !inputs.all_services }}
+      # Setup sets this to false for build-only repos without a dashboard (Pages).
+      # The Trivy gate still runs; findings go to the job summary. Default: dashboard on.
+      publish_dashboard: true
+    secrets:
+      DOCKER_USERNAME: ${{ vars.DOCKER_USERNAME }}
+      DOCKER_ACCESS_TOKEN: ${{ secrets.DOCKER_ACCESS_TOKEN }}
+      # Optional: lets the build push the gh-pages dashboard as the GitHub App
+      # (on its ruleset bypass) where github-actions[bot] is blocked. Unset → GITHUB_TOKEN.
+      build_app_client_id: ${{ secrets.BUILD_APP_CLIENT_ID }}
+      build_app_private_key: ${{ secrets.BUILD_APP_PRIVATE_KEY }}
+  # Deliver: on a develop/master build, promote each built service to its env's Kargo
+  # stage. No-op unless KARGO_STAGES is set. Auto-promotes to DEV (unified-dev).
+  deliver:
+    needs: [resolve, build]
+    if: ${{ needs.build.result == 'success' && vars.DELIVERY_MODE == 'automatic' && vars.KARGO_STAGES != '' && contains(fromJSON('["develop","master"]'), inputs.build_branch || github.ref_name) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.resolve.outputs.services) }}
+    uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-deliver.yaml@reusable-build-v1
+    with:
+      service: ${{ matrix.service }}
+      image_tag: ${{ needs.resolve.outputs.image_tag }}
+      environment: DEV
+      runs_on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+      kargo_url: ${{ vars.KARGO_URL }}
+      kargo_stages: ${{ vars.KARGO_STAGES }}
+    secrets: inherit
+  # All-services: rebuild the dashboard landing index once (from every service's
+  # summary the parallel legs published) and roll up the overall outcome.
+  publish:
+    needs: [resolve, build]
+    if: ${{ always() && inputs.all_services }}
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout build branch
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: ${{ inputs.build_branch }}
+      # Push the dashboard home as the GitHub App when creds are set (ruleset
+      # bypass); no creds → steps skip and GITHUB_TOKEN is used. ${PK:+yes} never
+      # echoes the key.
+      - name: Detect Pages app creds
+        id: pages_creds
+        env:
+          PK: ${{ secrets.BUILD_APP_PRIVATE_KEY }}
+        run: echo "have=${PK:+yes}" >> "$GITHUB_OUTPUT"
+      - name: Mint Pages push token
+        id: pages_token
+        if: steps.pages_creds.outputs.have == 'yes'
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ secrets.BUILD_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BUILD_APP_PRIVATE_KEY }}
+      - name: Refresh dashboard home + roll-up
+        env:
+          GH_TOKEN: ${{ steps.pages_token.outputs.token || github.token }}
+          RESULT: ${{ needs.build.result }}
+          SERVICES: ${{ needs.resolve.outputs.services }}
+          BRANCH: ${{ inputs.build_branch }}
+        run: |
+          set -euo pipefail
+          if [ -f .trivy/dashboard/publish.sh ]; then
+            bash .trivy/dashboard/publish.sh home || echo "::warning::dashboard home refresh failed"
+          fi
+          COUNT=$(printf '%s' "$SERVICES" | jq 'length' 2>/dev/null || echo "?")
+          {
+            echo "### Build — Code · all services"
+            echo ""
+            echo "- Branch: \`$BRANCH\`"
+            echo "- Services dispatched: **$COUNT** (built in parallel)"
+            echo "- Matrix result: **$RESULT** — each service is a separate job above; a red leg means that service's build or Trivy gate failed, the others still ran."
+            echo "- Per-service scan reports: the Trivy dashboard under \`/security/trivy\`."
+          } >> "$GITHUB_STEP_SUMMARY"
