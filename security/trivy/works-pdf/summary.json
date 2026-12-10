@@ -1,0 +1,1 @@
+{"service": "works-pdf", "build_id": "48579330650", "scanned_at": "2026-12-10T15:24:12Z", "branch": "master", "commit": "bacaafa6d0425fc179851d2d5d051b2911a84731", "actor": "shivam-eGov", "status": "code-failed", "score": 2, "code": {"critical": 3, "high": 19, "medium": 24, "total": 46, "secrets": 0, "score": 2, "gate": "fail"}, "image": null, "build_count": 1}
