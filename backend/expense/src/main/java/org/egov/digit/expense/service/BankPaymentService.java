@@ -12,6 +12,8 @@ import org.egov.digit.expense.config.Constants;
 import org.egov.digit.expense.kafka.ExpenseProducer;
 import org.egov.digit.expense.repository.BillRepository;
 import org.egov.digit.expense.util.WorkflowUtil;
+import org.egov.digit.expense.util.PaymentFieldPatternUtil;
+import org.egov.digit.expense.util.PaymentFieldPatternUtil.PaymentFieldPatterns;
 import org.egov.digit.expense.web.models.*;
 import org.egov.digit.expense.web.models.enums.Actions;
 import org.egov.digit.expense.web.models.enums.Status;
@@ -43,6 +45,7 @@ public class BankPaymentService implements PaymentProviderService {
     private final BillDetailService billDetailService;
     private final ObjectMapper objectMapper;
     private final PaymentWorkflowService paymentWorkflowService;
+    private final PaymentFieldPatternUtil paymentFieldPatternUtil;
 
     @Autowired
     public BankPaymentService(Configuration config,
@@ -51,7 +54,8 @@ public class BankPaymentService implements PaymentProviderService {
                                ExpenseProducer expenseProducer,
                                BillDetailService billDetailService,
                                ObjectMapper objectMapper,
-                               PaymentWorkflowService paymentWorkflowService) {
+                               PaymentWorkflowService paymentWorkflowService,
+                               PaymentFieldPatternUtil paymentFieldPatternUtil) {
         this.config = config;
         this.billRepository = billRepository;
         this.workflowUtil = workflowUtil;
@@ -59,6 +63,7 @@ public class BankPaymentService implements PaymentProviderService {
         this.billDetailService = billDetailService;
         this.objectMapper = objectMapper;
         this.paymentWorkflowService = paymentWorkflowService;
+        this.paymentFieldPatternUtil = paymentFieldPatternUtil;
     }
 
     @Override
@@ -142,6 +147,7 @@ public class BankPaymentService implements PaymentProviderService {
         Bill bill = billRequest.getBill();
         RequestInfo requestInfo = billRequest.getRequestInfo();
         log.info("Starting bank payment verification for bill: {}", bill.getId());
+        PaymentFieldPatterns patterns = paymentFieldPatternUtil.getPatterns(bill.getTenantId(), requestInfo);
 
         for (BillDetail billDetail : bill.getBillDetails()) {
             Status currentStatus = billDetail.getStatus();
@@ -171,7 +177,7 @@ public class BankPaymentService implements PaymentProviderService {
             billDetail.setAdditionalDetails(cleaned.isEmpty() ? null : cleaned);
 
             // Step 2: validate payment fields for the detail's provider
-            String failureReason = validatePaymentFields(payee);
+            String failureReason = validatePaymentFields(payee, patterns);
 
             // Step 3: finalize based on validation
             if (failureReason == null) {
@@ -342,29 +348,30 @@ public class BankPaymentService implements PaymentProviderService {
         }
     }
 
-    private String validatePaymentFields(Party payee) {
+    private String validatePaymentFields(Party payee, PaymentFieldPatterns patterns) {
         String provider = payee.getPaymentProvider();
         if (Constants.PAYMENT_PROVIDER_BANK.equalsIgnoreCase(provider))
-            return validateBankPaymentFields(payee);
+            return validateBankPaymentFields(payee, patterns);
         if (Constants.PAYMENT_PROVIDER_MTN.equalsIgnoreCase(provider))
             return validateMtnPaymentFields(payee);
         return null;
     }
 
-    private String validateBankPaymentFields(Party payee) {
+    /** Presence checks are fixed; the format of account, bank code and beneficiary code comes from the tenant's MDMS patterns. */
+    private String validateBankPaymentFields(Party payee, PaymentFieldPatterns patterns) {
         if (!StringUtils.hasText(payee.getPayeeName()))
             return Constants.MISSING_PAYEE_NAME_ERR_CODE;
         if (!StringUtils.hasText(payee.getBankAccount()))
             return Constants.MISSING_BANK_ACCOUNT_ERR_CODE;
-        if (!payee.getBankAccount().matches("\\d{10}"))
+        if (!patterns.bankAccount().matcher(payee.getBankAccount()).matches())
             return Constants.INVALID_BANK_ACCOUNT_ERR_CODE;
         if (!StringUtils.hasText(payee.getBankCode()))
             return Constants.INVALID_BANK_CODE_ERR_CODE;
-        if (!payee.getBankCode().matches("\\d{3}|\\d{9}"))
+        if (!patterns.bankCode().matcher(payee.getBankCode()).matches())
             return Constants.INVALID_BANK_CODE_ERR_CODE;
         if (!StringUtils.hasText(payee.getBeneficiaryCode()))
             return Constants.MISSING_BENEFICIARY_CODE_ERR_CODE;
-        if (payee.getBeneficiaryCode().length() > 35 || !payee.getBeneficiaryCode().matches("[a-zA-Z0-9]+"))
+        if (!patterns.beneficiaryCode().matcher(payee.getBeneficiaryCode()).matches())
             return Constants.INVALID_BENEFICIARY_CODE_ERR_CODE;
         return null;
     }

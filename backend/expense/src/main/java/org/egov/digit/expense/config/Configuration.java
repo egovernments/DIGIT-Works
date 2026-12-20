@@ -122,6 +122,16 @@ public class Configuration {
 	@Value("${egov.mdms.v2.search.v2.endpoint}")
 	private String mdmsV2EndPointV2;
 
+	// Bank payee field patterns, read per tenant from the admin-console user schema in MDMS V2
+	@Value("${expense.payment.field.schema.code:HCM-ADMIN-CONSOLE.schemas}")
+	private String paymentFieldSchemaCode;
+
+	@Value("${expense.payment.field.schema.name:user-microplan-ingestion}")
+	private String paymentFieldSchemaName;
+
+	@Value("${expense.payment.field.cache.ttl.seconds:300}")
+	private Long paymentFieldCacheTtlSeconds;
+
 	// HRMS
 	@Value("${egov.hrms.host}")
 	private String hrmsHost;
