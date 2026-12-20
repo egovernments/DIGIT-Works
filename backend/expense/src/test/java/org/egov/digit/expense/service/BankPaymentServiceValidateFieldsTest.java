@@ -6,6 +6,8 @@ import org.egov.digit.expense.config.Configuration;
 import org.egov.digit.expense.config.Constants;
 import org.egov.digit.expense.kafka.ExpenseProducer;
 import org.egov.digit.expense.repository.BillRepository;
+import org.egov.digit.expense.util.PaymentFieldPatternUtil;
+import org.egov.digit.expense.util.PaymentFieldPatternUtil.PaymentFieldPatterns;
 import org.egov.digit.expense.util.WorkflowUtil;
 import org.egov.digit.expense.service.PaymentWorkflowService;
 import org.egov.digit.expense.web.models.*;
@@ -22,6 +24,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import static org.egov.digit.expense.TestDataBuilder.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,6 +49,7 @@ class BankPaymentServiceValidateFieldsTest {
     @Mock private ExpenseProducer expenseProducer;
     @Mock private BillDetailService billDetailService;
     @Mock private PaymentWorkflowService paymentWorkflowService;
+    @Mock private PaymentFieldPatternUtil paymentFieldPatternUtil;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private BankPaymentService service;
@@ -53,7 +57,8 @@ class BankPaymentServiceValidateFieldsTest {
     @BeforeEach
     void setUp() {
         service = new BankPaymentService(config, billRepository, workflowUtil, expenseProducer,
-                billDetailService, objectMapper, paymentWorkflowService);
+                billDetailService, objectMapper, paymentWorkflowService, paymentFieldPatternUtil);
+        when(paymentFieldPatternUtil.getPatterns(any(), any())).thenReturn(PaymentFieldPatternUtil.DEFAULT_PATTERNS);
         when(billRepository.search(any(), any(Boolean.class))).thenReturn(List.of(buildBankBill(Status.PENDING_VERIFICATION)));
         when(config.getBillDetailBusinessService()).thenReturn("PAYMENTS.BILLDETAILS");
         when(config.getBillUpdateTopic()).thenReturn("expense-bill-update");
@@ -112,6 +117,43 @@ class BankPaymentServiceValidateFieldsTest {
 
         String reason = runVerifyAndGetReason(bill);
         assertEquals(Constants.INVALID_BANK_ACCOUNT_ERR_CODE, reason);
+    }
+
+    // ── tenant patterns from MDMS ─────────────────────────────────────────────
+
+    private static final PaymentFieldPatterns NINE_DIGIT_ACCOUNT = new PaymentFieldPatterns(
+            Pattern.compile("^[0-9]{9}$"),
+            PaymentFieldPatternUtil.DEFAULT_PATTERNS.bankCode(),
+            PaymentFieldPatternUtil.DEFAULT_PATTERNS.beneficiaryCode());
+
+    @Test
+    void verify_tenantNineDigitPattern_acceptsNineDigitAccount() {
+        when(paymentFieldPatternUtil.getPatterns(any(), any())).thenReturn(NINE_DIGIT_ACCOUNT);
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.getBillDetails().get(0).getPayee().setBankAccount("123456789");
+        stubWorkflowToVerified(bill);
+
+        assertNull(runVerifyAndGetReason(bill));
+    }
+
+    @Test
+    void verify_tenantNineDigitPattern_rejectsTenDigitAccount() {
+        when(paymentFieldPatternUtil.getPatterns(any(), any())).thenReturn(NINE_DIGIT_ACCOUNT);
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.getBillDetails().get(0).getPayee().setBankAccount("1234567890");
+        stubWorkflowToInProgress(bill);
+
+        assertEquals(Constants.INVALID_BANK_ACCOUNT_ERR_CODE, runVerifyAndGetReason(bill));
+    }
+
+    @Test
+    void verify_tenantPatternAllowingBlank_stillRejectsBlankBankCode() {
+        when(paymentFieldPatternUtil.getPatterns(any(), any())).thenReturn(PaymentFieldPatternUtil.DEFAULT_PATTERNS);
+        Bill bill = buildBankBill(Status.PENDING_VERIFICATION);
+        bill.getBillDetails().get(0).getPayee().setBankCode("");
+        stubWorkflowToInProgress(bill);
+
+        assertEquals(Constants.INVALID_BANK_CODE_ERR_CODE, runVerifyAndGetReason(bill));
     }
 
     // ── bankCode ───────────────────────────────────────────────────────────────

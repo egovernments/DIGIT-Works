@@ -1,6 +1,11 @@
 
 All notable changes to this module will be documented in this file.
 
+## 2.0.2 - 2026-12-20
+
+- HCMPRE-4821: BANK payee verification reads the bank account, bank code and beneficiary code patterns per tenant from MDMS `HCM-ADMIN-CONSOLE.schemas` / `user-microplan-ingestion` instead of hardcoded patterns. Presence checks (including blank bank code → `INVALID_BANK_CODE`) and error codes are unchanged. If MDMS has no usable pattern, the previous built-in patterns apply.
+- New config: `expense.payment.field.schema.code`, `expense.payment.field.schema.name`, `expense.payment.field.cache.ttl.seconds` (default 300).
+
 ## 2.0.1 - 2026-03-03
 
 ### Changes
